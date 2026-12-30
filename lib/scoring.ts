@@ -18,6 +18,8 @@ export type ScoreResult = {
   total: number;
   stars: number;
   breakdown: ScoreBreakdown;
+  /** 항목 점수의 합과 총점이 다를 때 그 이유 */
+  scoreNotes: string[];
   missingMandatory: string[];
   strengths: string[];
   improvements: string[];
@@ -125,29 +127,44 @@ export function scoreOutfit(
       penalty,
   );
 
+  let capNote = "";
+  const capTotal = (limit: number, reason: string) => {
+    if (total <= limit) return;
+    total = limit;
+    capNote = `${reason} 총점은 ${limit}점까지만 받을 수 있어요.`;
+  };
+
   if (selected.length < 4) {
     improvements.push("겉옷, 하의, 신발, 소품을 모두 골라 코디를 완성해 보세요.");
   }
-  if (missingMandatory.length > 0) total = Math.min(total, 59);
+  if (missingMandatory.length > 0) {
+    capTotal(59, `꼭 필요한 준비(${missingMandatory.join(", ")})가 빠져서`);
+  }
 
   if (episode.itemRoles && selected.length === 4) {
     const selectedRoles = selected.map(
       (item) => episode.itemRoles?.[item.id] ?? "mismatch",
     );
     if (selectedRoles.includes("mismatch")) {
-      total = Math.min(total, 45);
+      capTotal(45, "이 임무와 어울리지 않는 옷이 있어서");
     } else if (selectedRoles.includes("partial")) {
-      total = Math.min(total, 59);
+      capTotal(59, "이 임무에 조금 아쉬운 옷이 있어서");
     } else if (episode.canonicalItemIds) {
       const selectedIds = new Set(selected.map((item) => item.id));
       const isCanonical =
         selectedIds.size === episode.canonicalItemIds.length &&
         episode.canonicalItemIds.every((itemId) => selectedIds.has(itemId));
-      if (!isCanonical) total = Math.min(total, 94);
+      if (!isCanonical) {
+        capTotal(94, "더 꼭 맞는 옷이 남아 있어서");
+      }
     }
   }
 
   total = clamp(total, 0, 100);
+  const scoreNotes = [
+    penalty > 0 ? `상황에 맞지 않는 옷이 있어 ${penalty}점이 줄었어요.` : "",
+    capNote,
+  ].filter(Boolean);
 
   return {
     scenarioSlug: episode.slug,
@@ -160,6 +177,7 @@ export function scoreOutfit(
       completeness,
       time,
     },
+    scoreNotes,
     missingMandatory,
     strengths: unique(strengths),
     improvements: unique(improvements),
