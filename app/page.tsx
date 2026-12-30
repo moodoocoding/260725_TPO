@@ -47,7 +47,6 @@ import {
 
 type Stage =
   | "welcome"
-  | "login"
   | "modes"
   | "story"
   | "chapterIntro"
@@ -186,7 +185,6 @@ export default function Home() {
   const [result, setResult] = useState<ScoreResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [loginNotice, setLoginNotice] = useState("");
   const [progress, setProgress] = useState<StoryProgress>(EMPTY_PROGRESS);
   const [legacyBestScore, setLegacyBestScore] = useState(0);
   const [progressLoaded, setProgressLoaded] = useState(false);
@@ -236,6 +234,8 @@ export default function Home() {
   const transferPassed =
     !episodeLearning ||
     transferChoice === episodeLearning.transfer.correctOptionId;
+  // 1화는 단서 읽는 법을 보여 주고, 2화부터는 결과 화면에서 공개한다.
+  const showTpoClues = activeEpisode.order === 1;
   const hasTimedOut =
     stage === "dress" && timerStarted && timeLeft === 0;
 
@@ -487,7 +487,6 @@ export default function Home() {
 
   const goToModes = () => {
     setStage("modes");
-    setLoginNotice("");
     setSubmitError("");
   };
 
@@ -579,7 +578,7 @@ export default function Home() {
           </p>
           <button
             className="primary-button welcome-button"
-            onClick={() => setStage("login")}
+            onClick={goToModes}
           >
             구조대 입단하기 <span aria-hidden="true">→</span>
           </button>
@@ -603,65 +602,6 @@ export default function Home() {
             <span>OCCASION</span>
           </div>
         </div>
-      </main>
-    );
-  }
-
-  if (stage === "login") {
-    return (
-      <main className="simple-screen login-screen">
-        <button className="back-button" onClick={() => setStage("welcome")}>
-          ← 처음으로
-        </button>
-        <section className="login-panel" aria-labelledby="login-title">
-          <div className="panel-brand">
-            <LogoMark />
-            <span>TPO 스타일 구조대</span>
-          </div>
-          <p className="eyebrow">오늘의 코디네이터</p>
-          <h1 id="login-title">구조대에 입장해요</h1>
-          <p className="panel-description">
-            로그인 기능은 다음 단계에서 열립니다. 지금은 게스트로 임무를 체험해 보세요.
-          </p>
-          <label>
-            이메일
-            <input
-              type="email"
-              placeholder="student@example.com"
-              autoComplete="email"
-            />
-          </label>
-          <label>
-            비밀번호
-            <input
-              type="password"
-              placeholder="비밀번호"
-              autoComplete="current-password"
-            />
-          </label>
-          <button
-            className="secondary-button"
-            onClick={() =>
-              setLoginNotice(
-                "로그인 기능은 준비 중이에요. 게스트로 먼저 만나봐요!",
-              )
-            }
-          >
-            로그인
-          </button>
-          {loginNotice && (
-            <p className="inline-notice" role="status">
-              {loginNotice}
-            </p>
-          )}
-          <div className="divider">
-            <span>또는</span>
-          </div>
-          <button className="primary-button" onClick={goToModes}>
-            게스트로 시작
-          </button>
-          <small>입력한 이메일과 비밀번호는 저장하거나 전송하지 않습니다.</small>
-        </section>
       </main>
     );
   }
@@ -953,9 +893,9 @@ export default function Home() {
               문자에서 T·P·O 단서를 찾아보세요. 아직 시간은 흐르지 않아요.
             </p>
             <div className="tpo-clues">
-              <div><span>T</span><strong>{activeEpisode.tpo.time}</strong></div>
-              <div><span>P</span><strong>{activeEpisode.tpo.place}</strong></div>
-              <div><span>O</span><strong>{activeEpisode.tpo.occasion}</strong></div>
+              <div><span>T</span><strong>{showTpoClues ? activeEpisode.tpo.time : "언제인가요?"}</strong></div>
+              <div><span>P</span><strong>{showTpoClues ? activeEpisode.tpo.place : "어디인가요?"}</strong></div>
+              <div><span>O</span><strong>{showTpoClues ? activeEpisode.tpo.occasion : "무엇을 하나요?"}</strong></div>
             </div>
           </div>
           <div
@@ -1283,6 +1223,11 @@ export default function Home() {
                   </div>
                 ))}
               </div>
+              {result.scoreNotes.length > 0 && (
+                <ul className="score-notes" aria-label="총점이 달라진 이유">
+                  {result.scoreNotes.map((note) => <li key={note}>{note}</li>)}
+                </ul>
+              )}
             </div>
             <div className="feedback-grid">
               <div className="result-card feedback-good">

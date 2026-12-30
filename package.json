@@ -15,7 +15,7 @@
     "art:generate": "node scripts/generate-art-assets.mjs",
     "art:validate": "node scripts/validate-art-assets.mjs",
     "test:art": "node --test tests/art-manifest.test.mjs",
-    "test:logic": "node --experimental-strip-types --test tests/art-paths.test.mjs tests/cutscene-visual.test.mjs tests/game-timer.test.mjs tests/progress-storage.test.mjs tests/score-request.test.mjs",
+    "test:logic": "node --experimental-strip-types --test tests/art-paths.test.mjs tests/cutscene-visual.test.mjs tests/game-timer.test.mjs tests/progress-storage.test.mjs tests/score-request.test.mjs tests/scoring.test.mjs",
     "story:generate": "node scripts/generate-story-catalog.mjs",
     "story:validate": "node --test tests/story-catalog.test.mjs tests/story-narrative.test.mjs tests/tpo-learning.test.mjs",
     "episode1-art:prepare": "node scripts/prepare-episode1-assets.mjs",
@@ -37,12 +37,12 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
   },
   "dependencies": {
-    "next": "16.2.11",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
+    "@cloudflare/vite-plugin": "1.72.4",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
@@ -50,14 +50,14 @@
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "0.5.26",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.11",
-    "react-server-dom-webpack": "19.2.6",
-    "sharp": "0.35.3",
+    "eslint-config-next": "16.5.3",
+    "react-server-dom-webpack": "19.3.1",
+    "sharp": "0.35.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vinext": "0.0.50",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
   },
   "overrides": {
     "next": {
